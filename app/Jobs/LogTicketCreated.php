@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\Ticket;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -9,19 +10,20 @@ class LogTicketCreated implements ShouldQueue
 {
     use Queueable;
 
-    /**
-     * Create a new job instance.
-     */
-    public function __construct()
-    {
-        //
-    }
+    public function __construct(
+        public int $ticketId
+    ) {}
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-        //
+        $ticket = Ticket::find($this->ticketId);
+
+        if (!$ticket) {
+            return;
+        }
+
+        $ticket->activities()->create([
+            'message' => 'La demande a été créée automatiquement.',
+        ]);
     }
 }
